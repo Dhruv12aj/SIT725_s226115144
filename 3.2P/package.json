@@ -1,16 +1,19 @@
 {
   "name": "sit725-3.2p-incidentlens",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "version": "2.0.0",
+  "description": "IncidentLens cybersecurity incident timeline with MongoDB persistence",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node scripts/seed.js"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": ["SIT725", "IncidentLens", "MongoDB", "Mongoose"],
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "express": "^5.3.0"
+    "dotenv": "^16.4.7",
+    "express": "^5.3.0",
+    "mongoose": "^8.9.5"
   }
 }

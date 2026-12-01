@@ -1,115 +1,55 @@
-
-fetch('/api/incidents/1')
+// The browser requests incident data from the Express API.
+// Database queries and data management are handled on the server.
+fetch('/api/incidents/2407')
     .then(response => {
-        if (!response.ok) {
-            throw new Error('Could not load incident');
-        }
-
+        if (!response.ok) throw new Error('Could not load incident from the server.');
         return response.json();
     })
     .then(incident => {
-
-        document.getElementById('incident-title').textContent =
-            incident.title;
-
-        document.getElementById('incident-date').textContent =
-            'Incident Date: ' + incident.date;
-
-        document.getElementById('incident-status').textContent =
-            incident.status;
-
-        document.getElementById('event-count').textContent =
-            incident.events.length;
-
-        const highEvents = incident.events.filter(event =>
-            event.severity === 'High'
-        );
-
-        document.getElementById('high-count').textContent =
-            highEvents.length;
+        document.getElementById('incident-title').textContent = incident.caseTitle;
+        document.getElementById('incident-date').textContent = 'Reported: ' + incident.reportedOn;
+        document.getElementById('incident-status').textContent = incident.workflowStatus;
+        document.getElementById('event-count').textContent = incident.events.length;
+        document.getElementById('high-count').textContent = incident.events.filter(event => event.riskLevel === 'High').length;
 
         const timeline = document.getElementById('timeline');
-
-        incident.events.forEach(event => {
-
+        timeline.replaceChildren();
+        incident.events.forEach((event, index) => {
             const box = document.createElement('div');
             box.className = 'timeline-event';
-
             const time = document.createElement('span');
             time.className = 'event-time';
-            time.textContent = event.time;
-
+            time.textContent = event.occurredAt;
             const title = document.createElement('h6');
-
-            // Choose an icon for each event
             const icon = document.createElement('i');
             icon.className = 'material-icons event-icon';
-
-            if (event.id === 1) {
-                icon.textContent = 'warning';
-            } else if (event.id === 2) {
-                icon.textContent = 'login';
-            } else if (event.id === 3) {
-                icon.textContent = 'admin_panel_settings';
-            } else if (event.id === 4) {
-                icon.textContent = 'file_upload';
-            } else {
-                icon.textContent = 'lock';
-            }
-
+            icon.textContent = ['warning', 'login', 'admin_panel_settings', 'file_upload', 'lock'][index] || 'security';
             const eventName = document.createElement('span');
-            eventName.textContent = event.name;
-
+            eventName.textContent = event.eventTitle;
             title.append(icon, eventName);
-
             const severity = document.createElement('span');
-            severity.className =
-                'severity ' + event.severity.toLowerCase();
-
-            severity.textContent = event.severity;
-
+            severity.className = 'severity ' + event.riskLevel.toLowerCase();
+            severity.textContent = event.riskLevel;
             box.append(time, title, severity);
-
-            // Show details when an event is selected
             box.addEventListener('click', () => {
-
-                document.querySelectorAll('.timeline-event')
-                    .forEach(item => item.classList.remove('selected'));
-
+                document.querySelectorAll('.timeline-event').forEach(item => item.classList.remove('selected'));
                 box.classList.add('selected');
-
-                document.getElementById('detail-title').textContent =
-                    event.name;
-
-                document.getElementById('detail-time').textContent =
-                    'Time: ' + event.time;
-
-                document.getElementById('detail-description').textContent =
-                    event.description;
-
-                const detailSeverity =
-                    document.getElementById('detail-severity');
-
+                document.getElementById('detail-title').textContent = event.eventTitle;
+                document.getElementById('detail-time').textContent = 'Time: ' + event.occurredAt;
+                document.getElementById('detail-description').textContent = event.investigationNote;
+                const detailSeverity = document.getElementById('detail-severity');
                 detailSeverity.replaceChildren();
-
                 const badge = document.createElement('span');
-                badge.className =
-                    'severity ' + event.severity.toLowerCase();
-
-                badge.textContent = event.severity + ' Severity';
-
+                badge.className = 'severity ' + event.riskLevel.toLowerCase();
+                badge.textContent = event.riskLevel + ' Risk';
                 detailSeverity.appendChild(badge);
             });
-
             timeline.appendChild(box);
         });
+        if (incident.events.length) timeline.firstElementChild.click();
     })
     .catch(error => {
         console.error(error);
-
-        document.getElementById('incident-title').textContent =
-            'Unable to load incident';
-
-        document.getElementById('timeline').textContent =
-            'Please check whether the Express server is running.';
+        document.getElementById('incident-title').textContent = 'Unable to load incident';
+        document.getElementById('timeline').textContent = 'Check that the server and MongoDB are running and that the sample data has been seeded.';
     });
