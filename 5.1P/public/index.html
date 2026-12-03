@@ -1,0 +1,524 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4f1e9">
+  <title>ARCHIVE 05 — A Study of Stories</title>
+
+  <style>
+    :root {
+      --paper: #f4f1e9;
+      --ink: #242522;
+      --muted: #77746e;
+      --rust: #a45d43;
+      --line: #d8d2c7;
+      --white: #faf9f5;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    .page {
+      max-width: 1320px;
+      margin: auto;
+      padding: 0 7%;
+    }
+
+    header {
+      min-height: 85px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .logo {
+      font-family: Georgia, serif;
+      font-size: 25px;
+      letter-spacing: -1px;
+      font-weight: bold;
+    }
+
+    .logo span {
+      color: var(--rust);
+    }
+
+    .header-note {
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--muted);
+    }
+
+    .hero {
+      padding: 90px 0 75px;
+      display: grid;
+      grid-template-columns: 1.5fr 0.7fr;
+      align-items: end;
+      gap: 50px;
+    }
+
+    .eyebrow {
+      font-size: 10px;
+      font-weight: bold;
+      color: var(--rust);
+      letter-spacing: 3px;
+      margin-bottom: 27px;
+    }
+
+    .hero h1 {
+      font-family: Georgia, serif;
+      font-weight: normal;
+      font-size: clamp(45px, 6.5vw, 82px);
+      line-height: 1.04;
+      letter-spacing: -3px;
+    }
+
+    .hero h1 span {
+      color: var(--rust);
+      font-style: italic;
+    }
+
+    .hero-note {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.9;
+      padding-bottom: 8px;
+      max-width: 290px;
+    }
+
+    .hero-note strong {
+      display: block;
+      color: var(--ink);
+      font-size: 11px;
+      letter-spacing: 1px;
+      margin-bottom: 13px;
+    }
+
+    .collection {
+      padding-bottom: 85px;
+    }
+
+    .section-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 17px 0;
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 8px;
+    }
+
+    .section-top h2 {
+      font-family: Georgia, serif;
+      font-size: 20px;
+      font-weight: normal;
+    }
+
+    .section-meta {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    .search-area {
+      display: flex;
+      justify-content: flex-end;
+      padding: 16px 0;
+    }
+
+    .search-area input {
+      width: 260px;
+      border: none;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      outline: none;
+      padding: 10px 2px;
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    .search-area input:focus {
+      border-color: var(--rust);
+    }
+
+    .book-row {
+      display: grid;
+      grid-template-columns: 65px minmax(0, 1fr) 170px 75px;
+      gap: 20px;
+      align-items: center;
+      padding: 27px 12px;
+      border-bottom: 1px solid var(--line);
+      transition: background 0.2s;
+    }
+
+    .book-row:hover {
+      background: rgba(255,255,255,0.38);
+    }
+
+    .book-number {
+      font-family: Georgia, serif;
+      font-size: 23px;
+      color: var(--rust);
+    }
+
+    .book-title {
+      font-family: Georgia, serif;
+      font-size: 24px;
+      font-weight: normal;
+      line-height: 1.3;
+    }
+
+    .book-author {
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .book-genre {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    .book-year {
+      color: var(--muted);
+      font-size: 12px;
+      text-align: right;
+    }
+
+    .book-row button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--rust);
+      text-align: left;
+    }
+
+    .book-row button:hover {
+      text-decoration: underline;
+    }
+
+    .empty {
+      padding: 55px 10px;
+      color: var(--muted);
+      font-family: Georgia, serif;
+      font-size: 20px;
+      text-align: center;
+    }
+
+    .bottom-note {
+      display: flex;
+      justify-content: space-between;
+      padding: 22px 0;
+      border-top: 1px solid var(--ink);
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 1px;
+    }
+
+    dialog {
+      width: min(490px, calc(100% - 30px));
+      margin: auto;
+      padding: 38px;
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    dialog::backdrop {
+      background: rgba(36,37,34,0.55);
+    }
+
+    .dialog-label {
+      color: var(--rust);
+      font-size: 10px;
+      letter-spacing: 2px;
+      margin-bottom: 25px;
+    }
+
+    dialog h2 {
+      font-family: Georgia, serif;
+      font-size: 34px;
+      font-weight: normal;
+      margin-bottom: 12px;
+    }
+
+    .dialog-author {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 25px;
+    }
+
+    .dialog-summary {
+      font-size: 14px;
+      line-height: 1.9;
+      color: #625f58;
+      margin-bottom: 28px;
+    }
+
+    .close-button {
+      border: none;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 12px 20px;
+      cursor: pointer;
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
+
+    @media (max-width: 700px) {
+      .page {
+        padding: 0 6%;
+      }
+
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 65px 0 50px;
+        gap: 25px;
+      }
+
+      .hero h1 {
+        letter-spacing: -2px;
+      }
+
+      .hero-note {
+        max-width: 100%;
+      }
+
+      .book-row {
+        grid-template-columns: 35px minmax(0, 1fr) 55px;
+        gap: 12px;
+        padding: 23px 4px;
+      }
+
+      .book-title {
+        font-size: 19px;
+      }
+
+      .book-genre {
+        display: none;
+      }
+
+      .book-year {
+        font-size: 11px;
+      }
+
+      .header-note {
+        font-size: 8px;
+      }
+
+      .search-area input {
+        width: 100%;
+      }
+
+      .bottom-note {
+        gap: 15px;
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="page">
+
+    <header>
+      <div class="logo">ARCHIVE<span>05.</span></div>
+      <div class="header-note">INDEPENDENT BOOK INDEX / 2026</div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <div class="eyebrow">A STUDY OF STORIES AND IDEAS</div>
+          <h1>Five books.<br><span>Five worlds.</span></h1>
+        </div>
+
+        <div class="hero-note">
+          <strong>THE READING COLLECTION</strong>
+          A considered collection of literature, imagination
+          and timeless writing. Each title offers a different
+          perspective on the world.
+        </div>
+      </section>
+
+      <section class="collection">
+        <div class="section-top">
+          <h2>The index</h2>
+          <div class="section-meta" id="bookCount">LOADING</div>
+        </div>
+
+        <div class="search-area">
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Search the collection..."
+            aria-label="Search books, authors and genres"
+          >
+        </div>
+
+        <div id="bookList">
+          <p class="empty">Preparing the collection...</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bottom-note">
+      <span>ARCHIVE 05 — LITERATURE & CULTURE</span>
+      <span>AN INDEX OF FIVE STORIES</span>
+    </footer>
+
+  </div>
+
+  <dialog id="bookDialog">
+    <div class="dialog-label">FROM THE COLLECTION</div>
+    <h2 id="dialogTitle"></h2>
+    <div class="dialog-author" id="dialogAuthor"></div>
+    <p class="dialog-summary" id="dialogSummary"></p>
+    <button class="close-button" id="closeDialog">CLOSE</button>
+  </dialog>
+
+  <script>
+    const bookList = document.getElementById("bookList");
+    const bookCount = document.getElementById("bookCount");
+    const searchInput = document.getElementById("searchInput");
+    const dialog = document.getElementById("bookDialog");
+
+    let books = [];
+
+    function createBookRow(book, index) {
+      const row = document.createElement("article");
+      row.className = "book-row";
+
+      const number = document.createElement("div");
+      number.className = "book-number";
+      number.textContent = String(index + 1).padStart(2, "0");
+
+      const information = document.createElement("div");
+
+      const title = document.createElement("h3");
+      title.className = "book-title";
+      title.textContent = book.title;
+
+      const author = document.createElement("p");
+      author.className = "book-author";
+      author.textContent = book.author;
+
+      information.append(title, author);
+
+      const genre = document.createElement("div");
+      genre.className = "book-genre";
+      genre.textContent = book.genre.toUpperCase();
+
+      const year = document.createElement("div");
+      year.className = "book-year";
+      year.textContent = book.year;
+
+      row.append(number, information, genre, year);
+
+      row.tabIndex = 0;
+      row.setAttribute("aria-label", `View details for ${book.title}`);
+      row.addEventListener("click", () => showBook(book));
+      row.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          showBook(book);
+        }
+      });
+
+      return row;
+    }
+
+    function displayBooks(items) {
+      bookList.replaceChildren();
+
+      if (items.length === 0) {
+        const message = document.createElement("p");
+        message.className = "empty";
+        message.textContent = "No titles found in this index.";
+        bookList.appendChild(message);
+        return;
+      }
+
+      items.forEach((book, index) => {
+        bookList.appendChild(createBookRow(book, index));
+      });
+    }
+
+    function showBook(book) {
+      document.getElementById("dialogTitle").textContent = book.title;
+
+      document.getElementById("dialogAuthor").textContent =
+        `${book.author} · ${book.genre} · ${book.year}`;
+
+      document.getElementById("dialogSummary").textContent = book.summary;
+
+      dialog.showModal();
+    }
+
+    async function loadBooks() {
+      try {
+        const response = await fetch("/api/books");
+
+        if (!response.ok) {
+          throw new Error("The books API returned an error.");
+        }
+
+        const result = await response.json();
+        books = result.data;
+
+        bookCount.textContent =
+          `${String(books.length).padStart(2, "0")} TITLES / COLLECTION`;
+
+        displayBooks(books);
+
+      } catch (error) {
+        bookCount.textContent = "UNAVAILABLE";
+
+        const message = document.createElement("p");
+        message.className = "empty";
+        message.textContent = "The collection is currently unavailable.";
+
+        bookList.replaceChildren(message);
+        console.error("Collection error:", error);
+      }
+    }
+
+    searchInput.addEventListener("input", () => {
+      const query = searchInput.value.trim().toLowerCase();
+
+      const filtered = books.filter(book =>
+        book.title.toLowerCase().includes(query) ||
+        book.author.toLowerCase().includes(query) ||
+        book.genre.toLowerCase().includes(query)
+      );
+
+      displayBooks(filtered);
+    });
+
+    document.getElementById("closeDialog").addEventListener("click", () => {
+      dialog.close();
+    });
+
+    loadBooks();
+  </script>
+
+</body>
+</html>
