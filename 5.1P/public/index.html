@@ -4,30 +4,37 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f4f1e9">
-  <title>ARCHIVE 05 — A Study of Stories</title>
+  <meta name="theme-color" content="#171D2B">
+  <title>ARCHIVE 05 — The Reading Room</title>
 
   <style>
     :root {
-      --paper: #f4f1e9;
-      --ink: #242522;
-      --muted: #77746e;
-      --rust: #a45d43;
-      --line: #d8d2c7;
-      --white: #faf9f5;
+      --night: #171D2B;
+      --panel: #222B3D;
+      --panel-light: #2D3850;
+      --ink: #F3F0E8;
+      --muted: #B7BECC;
+      --accent: #D6A36A;
+      --line: rgba(230, 235, 245, 0.17);
     }
 
     * {
+      box-sizing: border-box;
       margin: 0;
       padding: 0;
-      box-sizing: border-box;
     }
 
     body {
-      background: var(--paper);
-      color: var(--ink);
-      font-family: Arial, sans-serif;
       min-height: 100vh;
+      background:
+        radial-gradient(
+          ellipse at 85% 4%,
+          rgba(91, 112, 155, 0.20),
+          transparent 34rem
+        ),
+        var(--night);
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
     }
 
     button, input {
@@ -35,13 +42,13 @@
     }
 
     .page {
-      max-width: 1320px;
-      margin: auto;
-      padding: 0 7%;
+      width: min(1240px, 100%);
+      margin: 0 auto;
+      padding: 0 6%;
     }
 
     header {
-      min-height: 85px;
+      min-height: 82px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -49,350 +56,659 @@
     }
 
     .logo {
-      font-family: Georgia, serif;
-      font-size: 25px;
-      letter-spacing: -1px;
-      font-weight: bold;
+      color: var(--ink);
+      font: bold 25px Georgia, serif;
+      letter-spacing: -1.2px;
     }
 
     .logo span {
-      color: var(--rust);
+      color: var(--accent);
+    }
+
+    .header-note,
+    .eyebrow,
+    .section-meta,
+    .book-genre,
+    .cover-label,
+    .dialog-label {
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
     }
 
     .header-note {
-      font-size: 10px;
-      letter-spacing: 2px;
       color: var(--muted);
     }
 
     .hero {
-      padding: 90px 0 75px;
       display: grid;
-      grid-template-columns: 1.5fr 0.7fr;
-      align-items: end;
-      gap: 50px;
+      grid-template-columns: 1.2fr 0.8fr;
+      align-items: center;
+      gap: 55px;
+      padding: 76px 0 66px;
     }
 
     .eyebrow {
-      font-size: 10px;
+      color: var(--accent);
       font-weight: bold;
-      color: var(--rust);
-      letter-spacing: 3px;
-      margin-bottom: 27px;
+      margin-bottom: 22px;
     }
 
     .hero h1 {
-      font-family: Georgia, serif;
-      font-weight: normal;
-      font-size: clamp(45px, 6.5vw, 82px);
-      line-height: 1.04;
-      letter-spacing: -3px;
+      max-width: 700px;
+      font: normal clamp(48px, 7vw, 88px)/0.98 Georgia, serif;
+      letter-spacing: -4px;
     }
 
     .hero h1 span {
-      color: var(--rust);
+      color: var(--accent);
       font-style: italic;
     }
 
-    .hero-note {
+    .hero-copy {
+      max-width: 340px;
+      justify-self: end;
+      border-left: 1px solid var(--accent);
+      padding: 7px 0 7px 22px;
       color: var(--muted);
       font-size: 13px;
       line-height: 1.9;
-      padding-bottom: 8px;
-      max-width: 290px;
     }
 
-    .hero-note strong {
+    .hero-copy strong {
       display: block;
       color: var(--ink);
-      font-size: 11px;
+      font-size: 10px;
+      letter-spacing: 1.6px;
+      margin-bottom: 12px;
+    }
+
+    .hero-stamp {
+      display: inline-flex;
+      gap: 9px;
+      align-items: center;
+      margin-top: 19px;
+      color: var(--ink);
+      font-size: 10px;
       letter-spacing: 1px;
-      margin-bottom: 13px;
+    }
+
+    .hero-stamp::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      background: var(--accent);
+      border-radius: 50%;
     }
 
     .collection {
-      padding-bottom: 85px;
+      padding-bottom: 76px;
     }
 
     .section-top {
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: end;
       padding: 17px 0;
       border-top: 1px solid var(--ink);
       border-bottom: 1px solid var(--line);
-      margin-bottom: 8px;
     }
 
     .section-top h2 {
-      font-family: Georgia, serif;
-      font-size: 20px;
-      font-weight: normal;
+      font: normal 23px Georgia, serif;
     }
 
     .section-meta {
-      font-size: 10px;
       color: var(--muted);
-      letter-spacing: 1px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 20px 0 25px;
+    }
+
+    .toolbar-note {
+      color: var(--muted);
+      font-size: 11px;
     }
 
     .search-area {
-      display: flex;
-      justify-content: flex-end;
-      padding: 16px 0;
+      width: min(300px, 100%);
     }
 
     .search-area input {
-      width: 260px;
-      border: none;
-      border-bottom: 1px solid var(--line);
-      background: transparent;
-      outline: none;
-      padding: 10px 2px;
-      font-size: 12px;
+      width: 100%;
+      padding: 11px 4px;
       color: var(--ink);
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid rgba(230, 235, 245, 0.35);
+      outline: none;
+      font-size: 12px;
+    }
+
+    .search-area input::placeholder {
+      color: #9CA9BD;
     }
 
     .search-area input:focus {
-      border-color: var(--rust);
+      border-color: var(--accent);
     }
 
-    .book-row {
+    .book-grid {
       display: grid;
-      grid-template-columns: 65px minmax(0, 1fr) 170px 75px;
-      gap: 20px;
-      align-items: center;
-      padding: 27px 12px;
-      border-bottom: 1px solid var(--line);
-      transition: background 0.2s;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 17px;
     }
 
-    .book-row:hover {
-      background: rgba(255,255,255,0.38);
+    .book-card {
+      min-width: 0;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: linear-gradient(
+        155deg,
+        rgba(45, 56, 80, 0.95),
+        rgba(34, 43, 61, 0.96)
+      );
+      padding: 11px;
+      text-align: left;
+      transition:
+        transform 180ms ease,
+        border-color 180ms ease,
+        background 180ms ease;
     }
 
-    .book-number {
-      font-family: Georgia, serif;
-      font-size: 23px;
-      color: var(--rust);
+    .book-card:hover,
+    .book-card:focus-visible {
+      transform: translateY(-5px);
+      border-color: rgba(214, 163, 106, 0.75);
+      outline: none;
+      background: var(--panel-light);
+    }
+
+    .cover-wrap {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 3 / 4.35;
+      background: #2D3850;
+      margin-bottom: 15px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.22);
+    }
+
+    .cover-wrap img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 300ms ease;
+    }
+
+    .book-card:hover .cover-wrap img {
+      transform: scale(1.035);
+    }
+
+    .cover-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 13px;
+      color: #F4EAD7;
+      background:
+        radial-gradient(
+          circle at 75% 22%,
+          rgba(214, 163, 106, 0.35),
+          transparent 29%
+        ),
+        linear-gradient(145deg, #52617D, #202A40 68%);
+    }
+
+    .cover-fallback[data-tone="blue"] {
+      background: linear-gradient(145deg, #526A91, #202A40);
+    }
+
+    .cover-fallback[data-tone="rose"] {
+      background: linear-gradient(145deg, #76545F, #342C3B);
+    }
+
+    .cover-fallback[data-tone="sand"] {
+      background: linear-gradient(145deg, #927A5A, #40364A);
+    }
+
+    .cover-fallback[data-tone="violet"] {
+      background: linear-gradient(145deg, #665B88, #292C45);
+    }
+
+    .cover-label {
+      font-size: 7px;
+      opacity: 0.8;
+    }
+
+    .cover-title {
+      font: normal 19px/1.08 Georgia, serif;
+      overflow-wrap: anywhere;
+    }
+
+    .cover-author {
+      margin-top: 9px;
+      font-size: 8px;
+      opacity: 0.82;
+    }
+
+    .book-index {
+      color: var(--accent);
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      margin-bottom: 8px;
     }
 
     .book-title {
-      font-family: Georgia, serif;
-      font-size: 24px;
-      font-weight: normal;
-      line-height: 1.3;
+      min-height: 43px;
+      color: var(--ink);
+      font: normal 17px/1.22 Georgia, serif;
     }
 
     .book-author {
+      min-height: 29px;
       margin-top: 7px;
       color: var(--muted);
-      font-size: 12px;
+      font-size: 10px;
+      line-height: 1.4;
+    }
+
+    .book-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 5px;
+      align-items: center;
+      border-top: 1px solid var(--line);
+      margin-top: 10px;
+      padding-top: 10px;
     }
 
     .book-genre {
-      font-size: 10px;
-      color: var(--muted);
+      color: #D6DFE8;
+      font-size: 7px;
       letter-spacing: 1px;
     }
 
     .book-year {
       color: var(--muted);
-      font-size: 12px;
-      text-align: right;
-    }
-
-    .book-row button {
-      cursor: pointer;
-      border: none;
-      background: transparent;
-      color: var(--rust);
-      text-align: left;
-    }
-
-    .book-row button:hover {
-      text-decoration: underline;
+      font-size: 9px;
     }
 
     .empty {
-      padding: 55px 10px;
+      grid-column: 1 / -1;
+      padding: 50px 10px;
       color: var(--muted);
-      font-family: Georgia, serif;
-      font-size: 20px;
+      font: normal 20px Georgia, serif;
       text-align: center;
     }
 
-    .bottom-note {
+    .editor-note {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 30px;
+      align-items: center;
+      margin: 10px 0 65px;
+      padding: 25px 28px;
+      border: 1px solid var(--line);
+      background: rgba(34, 43, 61, 0.75);
+    }
+
+    .note-kicker {
+      color: var(--accent);
+      font-size: 9px;
+      letter-spacing: 2px;
+      margin-bottom: 9px;
+    }
+
+    .editor-note h2 {
+      font: normal 25px Georgia, serif;
+    }
+
+    .editor-note p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    footer {
       display: flex;
       justify-content: space-between;
-      padding: 22px 0;
-      border-top: 1px solid var(--ink);
+      gap: 15px;
+      padding: 20px 0 25px;
+      border-top: 1px solid var(--line);
       color: var(--muted);
-      font-size: 10px;
-      letter-spacing: 1px;
+      font-size: 9px;
+      letter-spacing: 1.2px;
     }
 
     dialog {
-      width: min(490px, calc(100% - 30px));
+      width: min(690px, calc(100% - 28px));
+      max-height: 88vh;
       margin: auto;
-      padding: 38px;
-      background: var(--paper);
+      padding: 0;
+      overflow: auto;
       color: var(--ink);
-      border: 1px solid var(--line);
+      background: var(--panel);
+      border: 1px solid rgba(214, 163, 106, 0.5);
+      box-shadow: 0 25px 90px rgba(0, 0, 0, 0.5);
     }
 
     dialog::backdrop {
-      background: rgba(36,37,34,0.55);
+      background: rgba(5, 8, 17, 0.82);
+      backdrop-filter: blur(4px);
+    }
+
+    .dialog-layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 28px;
+      padding: 28px;
+    }
+
+    /* Modal cover and its designed fallback */
+    .dialog-cover-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4.35;
+      overflow: hidden;
+      background: var(--panel-light);
+    }
+
+    .dialog-cover {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .dialog-cover-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+      color: var(--ink);
+      background: linear-gradient(145deg, #526A91, #202A40);
+    }
+
+    .dialog-cover-fallback[data-tone="rose"] {
+      background: linear-gradient(145deg, #76545F, #342C3B);
+    }
+
+    .dialog-cover-fallback[data-tone="sand"] {
+      background: linear-gradient(145deg, #927A5A, #40364A);
+    }
+
+    .dialog-cover-fallback[data-tone="violet"] {
+      background: linear-gradient(145deg, #665B88, #292C45);
+    }
+
+    .dialog-cover-fallback[hidden] {
+      display: none;
+    }
+
+    .fallback-label {
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    .dialog-cover-fallback h3 {
+      color: var(--ink);
+      font: normal 26px/1.1 Georgia, serif;
+      overflow-wrap: anywhere;
+    }
+
+    .dialog-cover-fallback p {
+      color: var(--muted);
+      font-size: 11px;
     }
 
     .dialog-label {
-      color: var(--rust);
-      font-size: 10px;
-      letter-spacing: 2px;
-      margin-bottom: 25px;
+      color: var(--accent);
+      margin: 3px 0 20px;
     }
 
     dialog h2 {
-      font-family: Georgia, serif;
-      font-size: 34px;
-      font-weight: normal;
+      font: normal 31px/1.1 Georgia, serif;
       margin-bottom: 12px;
     }
 
     .dialog-author {
       color: var(--muted);
-      font-size: 13px;
-      margin-bottom: 25px;
+      font-size: 11px;
+      line-height: 1.6;
+      margin-bottom: 20px;
     }
 
     .dialog-summary {
-      font-size: 14px;
-      line-height: 1.9;
-      color: #625f58;
-      margin-bottom: 28px;
+      color: #D6DFE8;
+      font-size: 13px;
+      line-height: 1.85;
+      margin-bottom: 24px;
     }
 
     .close-button {
-      border: none;
-      background: var(--ink);
-      color: var(--paper);
-      padding: 12px 20px;
+      padding: 11px 17px;
+      border: 1px solid var(--accent);
+      background: transparent;
+      color: var(--ink);
       cursor: pointer;
-      font-size: 11px;
-      letter-spacing: 1px;
+      font-size: 9px;
+      letter-spacing: 1.5px;
     }
 
-    @media (max-width: 700px) {
+    .close-button:hover {
+      background: var(--accent);
+      color: var(--night);
+    }
+
+    @media (max-width: 1000px) {
+      .book-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .book-title,
+      .book-author {
+        min-height: auto;
+      }
+    }
+
+    @media (max-width: 650px) {
       .page {
-        padding: 0 6%;
+        padding: 0 5%;
       }
 
       .hero {
         grid-template-columns: 1fr;
-        padding: 65px 0 50px;
         gap: 25px;
+        padding: 58px 0 48px;
       }
 
       .hero h1 {
-        letter-spacing: -2px;
+        letter-spacing: -2.5px;
       }
 
-      .hero-note {
+      .hero-copy {
+        justify-self: start;
         max-width: 100%;
       }
 
-      .book-row {
-        grid-template-columns: 35px minmax(0, 1fr) 55px;
-        gap: 12px;
-        padding: 23px 4px;
-      }
-
-      .book-title {
-        font-size: 19px;
-      }
-
-      .book-genre {
-        display: none;
-      }
-
-      .book-year {
-        font-size: 11px;
-      }
-
       .header-note {
-        font-size: 8px;
+        max-width: 125px;
+        text-align: right;
+        font-size: 7px;
       }
 
-      .search-area input {
+      .toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .search-area {
         width: 100%;
       }
 
-      .bottom-note {
-        gap: 15px;
-        flex-wrap: wrap;
+      .book-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px;
+      }
+
+      .book-card {
+        padding: 8px;
+      }
+
+      .book-title {
+        font-size: 16px;
+      }
+
+      .editor-note {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        padding: 21px;
+      }
+
+      .dialog-layout {
+        grid-template-columns: 105px 1fr;
+        gap: 17px;
+        padding: 18px;
+      }
+
+      dialog h2 {
+        font-size: 24px;
+      }
+
+      .dialog-cover-fallback {
+        padding: 10px;
+      }
+
+      .dialog-cover-fallback h3 {
+        font-size: 17px;
+      }
+
+      footer {
+        flex-direction: column;
+        line-height: 1.5;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
       }
     }
   </style>
 </head>
 
 <body>
-
   <div class="page">
-
     <header>
       <div class="logo">ARCHIVE<span>05.</span></div>
-      <div class="header-note">INDEPENDENT BOOK INDEX / 2026</div>
+      <div class="header-note">THE READING ROOM / VOL. 01</div>
     </header>
 
     <main>
       <section class="hero">
         <div>
-          <div class="eyebrow">A STUDY OF STORIES AND IDEAS</div>
-          <h1>Five books.<br><span>Five worlds.</span></h1>
+          <div class="eyebrow">A PRIVATE SHELF OF PUBLIC STORIES</div>
+          <h1>Read beyond<br><span>the ordinary.</span></h1>
         </div>
 
-        <div class="hero-note">
-          <strong>THE READING COLLECTION</strong>
-          A considered collection of literature, imagination
-          and timeless writing. Each title offers a different
-          perspective on the world.
+        <div class="hero-copy">
+          <strong>FIVE BOOKS. FIVE DIRECTIONS.</strong>
+          A compact reading room for stories that travel across
+          science, society, history and imagination.
+          <div class="hero-stamp">CURATED COLLECTION · 2026</div>
         </div>
       </section>
 
       <section class="collection">
         <div class="section-top">
-          <h2>The index</h2>
-          <div class="section-meta" id="bookCount">LOADING</div>
+          <h2>The bookshelf</h2>
+          <div class="section-meta" id="bookCount">
+            LOADING COLLECTION
+          </div>
         </div>
 
-        <div class="search-area">
-          <input
-            type="search"
-            id="searchInput"
-            placeholder="Search the collection..."
-            aria-label="Search books, authors and genres"
-          >
+        <div class="toolbar">
+          <p class="toolbar-note">
+            Select a cover to open its reading note.
+          </p>
+
+          <div class="search-area">
+            <input
+              type="search"
+              id="searchInput"
+              placeholder="Find a title, author or genre..."
+              aria-label="Search books, authors and genres"
+            >
+          </div>
         </div>
 
-        <div id="bookList">
+        <div class="book-grid" id="bookList">
           <p class="empty">Preparing the collection...</p>
         </div>
       </section>
+
+      <aside class="editor-note">
+        <div>
+          <div class="note-kicker">A NOTE FROM THE EDITOR</div>
+          <h2>Different shelves.<br>Different worlds.</h2>
+        </div>
+
+        <p>
+          This collection moves from distant galaxies to familiar
+          drawing rooms, from wartime memory to philosophical fantasy.
+          Browse the covers, search by author or genre, and open any
+          title for a short introduction.
+        </p>
+      </aside>
     </main>
 
-    <footer class="bottom-note">
+    <footer>
       <span>ARCHIVE 05 — LITERATURE & CULTURE</span>
-      <span>AN INDEX OF FIVE STORIES</span>
+      <span>FIVE TITLES / ONE READING ROOM</span>
     </footer>
-
   </div>
 
-  <dialog id="bookDialog">
-    <div class="dialog-label">FROM THE COLLECTION</div>
-    <h2 id="dialogTitle"></h2>
-    <div class="dialog-author" id="dialogAuthor"></div>
-    <p class="dialog-summary" id="dialogSummary"></p>
-    <button class="close-button" id="closeDialog">CLOSE</button>
+  <dialog id="bookDialog" aria-labelledby="dialogTitle">
+    <div class="dialog-layout">
+
+      <div class="dialog-cover-wrap">
+        <img class="dialog-cover" id="dialogCover" alt="" hidden>
+
+        <div
+          class="dialog-cover-fallback"
+          id="dialogCoverFallback"
+          hidden
+        >
+          <span class="fallback-label">ARCHIVE 05</span>
+          <h3 id="fallbackTitle"></h3>
+          <p id="fallbackAuthor"></p>
+        </div>
+      </div>
+
+      <div>
+        <div class="dialog-label">FROM THE READING ROOM</div>
+        <h2 id="dialogTitle"></h2>
+        <div class="dialog-author" id="dialogAuthor"></div>
+        <p class="dialog-summary" id="dialogSummary"></p>
+        <button class="close-button" id="closeDialog" type="button">
+          CLOSE NOTE
+        </button>
+      </div>
+    </div>
   </dialog>
 
   <script>
@@ -400,18 +716,90 @@
     const bookCount = document.getElementById("bookCount");
     const searchInput = document.getElementById("searchInput");
     const dialog = document.getElementById("bookDialog");
+    const dialogCover = document.getElementById("dialogCover");
+    const dialogCoverFallback =
+      document.getElementById("dialogCoverFallback");
+
+    const coverDetails = {
+      b1: { isbn: "9780765382030", tone: "blue" },
+      b2: { isbn: "9780141441146", tone: "rose" },
+      b3: { isbn: "9780141439518", tone: "sand" },
+      b4: { isbn: "9780679736048", tone: "violet" },
+      b5: { isbn: "9780062225672", tone: "blue" }
+    };
 
     let books = [];
 
-    function createBookRow(book, index) {
-      const row = document.createElement("article");
-      row.className = "book-row";
+    function coverUrl(book) {
+      const details = coverDetails[book.id];
 
+      return details
+        ? `https://covers.openlibrary.org/b/isbn/${details.isbn}-L.jpg`
+        : "";
+    }
+
+    function createBookCard(book, index) {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "book-card";
+      card.setAttribute(
+        "aria-label",
+        `Open details for ${book.title}`
+      );
+
+      // Create the cover container.
+      const cover = document.createElement("div");
+      cover.className = "cover-wrap";
+
+      // Create the designed fallback cover.
+      const fallback = document.createElement("div");
+      fallback.className = "cover-fallback";
+      fallback.dataset.tone =
+        coverDetails[book.id]?.tone || "blue";
+
+      const label = document.createElement("span");
+      label.className = "cover-label";
+      label.textContent = "ARCHIVE 05";
+
+      const coverText = document.createElement("div");
+
+      const coverTitle = document.createElement("div");
+      coverTitle.className = "cover-title";
+      coverTitle.textContent = book.title;
+
+      const coverAuthor = document.createElement("div");
+      coverAuthor.className = "cover-author";
+      coverAuthor.textContent = book.author;
+
+      coverText.append(coverTitle, coverAuthor);
+      fallback.append(label, coverText);
+      cover.appendChild(fallback);
+
+      // Load the external cover if available.
+      const imageUrl = coverUrl(book);
+
+      if (imageUrl) {
+        const image = document.createElement("img");
+        image.src = imageUrl;
+        image.alt = `Cover of ${book.title}`;
+        image.loading = "lazy";
+
+        image.addEventListener("load", () => {
+          fallback.remove();
+        });
+
+        image.addEventListener("error", () => {
+          image.remove();
+        }, { once: true });
+
+        cover.appendChild(image);
+      }
+
+      // Book information.
       const number = document.createElement("div");
-      number.className = "book-number";
-      number.textContent = String(index + 1).padStart(2, "0");
-
-      const information = document.createElement("div");
+      number.className = "book-index";
+      number.textContent =
+        `NO. ${String(index + 1).padStart(2, "0")}`;
 
       const title = document.createElement("h3");
       title.className = "book-title";
@@ -421,29 +809,25 @@
       author.className = "book-author";
       author.textContent = book.author;
 
-      information.append(title, author);
+      const meta = document.createElement("div");
+      meta.className = "book-meta";
 
-      const genre = document.createElement("div");
+      const genre = document.createElement("span");
       genre.className = "book-genre";
-      genre.textContent = book.genre.toUpperCase();
+      genre.textContent = book.genre;
 
-      const year = document.createElement("div");
+      const year = document.createElement("span");
       year.className = "book-year";
       year.textContent = book.year;
 
-      row.append(number, information, genre, year);
+      meta.append(genre, year);
+      card.append(cover, number, title, author, meta);
 
-      row.tabIndex = 0;
-      row.setAttribute("aria-label", `View details for ${book.title}`);
-      row.addEventListener("click", () => showBook(book));
-      row.addEventListener("keydown", (event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          showBook(book);
-        }
+      card.addEventListener("click", () => {
+        showBook(book);
       });
 
-      return row;
+      return card;
     }
 
     function displayBooks(items) {
@@ -452,27 +836,71 @@
       if (items.length === 0) {
         const message = document.createElement("p");
         message.className = "empty";
-        message.textContent = "No titles found in this index.";
+        message.textContent =
+          "No titles found. Try another search.";
+
         bookList.appendChild(message);
         return;
       }
 
       items.forEach((book, index) => {
-        bookList.appendChild(createBookRow(book, index));
+        bookList.appendChild(createBookCard(book, index));
       });
     }
 
+    // Open the selected book's reading note.
     function showBook(book) {
-      document.getElementById("dialogTitle").textContent = book.title;
+      document.getElementById("dialogTitle").textContent =
+        book.title;
 
       document.getElementById("dialogAuthor").textContent =
         `${book.author} · ${book.genre} · ${book.year}`;
 
-      document.getElementById("dialogSummary").textContent = book.summary;
+      document.getElementById("dialogSummary").textContent =
+        book.summary;
+
+      // Prepare the fallback cover information.
+      document.getElementById("fallbackTitle").textContent =
+        book.title;
+
+      document.getElementById("fallbackAuthor").textContent =
+        book.author;
+
+      dialogCoverFallback.dataset.tone =
+        coverDetails[book.id]?.tone || "blue";
+
+      // Reset the image and fallback before opening another book.
+      dialogCover.hidden = true;
+      dialogCover.removeAttribute("src");
+      dialogCover.alt = `Cover of ${book.title}`;
+
+      dialogCoverFallback.hidden = true;
+
+      // If no external image URL exists, show the fallback.
+      const imageUrl = coverUrl(book);
+
+      if (!imageUrl) {
+        dialogCoverFallback.hidden = false;
+      } else {
+        // Display the image when it loads successfully.
+        dialogCover.onload = () => {
+          dialogCover.hidden = false;
+          dialogCoverFallback.hidden = true;
+        };
+
+        // Display the designed fallback if loading fails.
+        dialogCover.onerror = () => {
+          dialogCover.hidden = true;
+          dialogCoverFallback.hidden = false;
+        };
+
+        dialogCover.src = imageUrl;
+      }
 
       dialog.showModal();
     }
 
+    // Load the collection from the existing backend API.
     async function loadBooks() {
       try {
         const response = await fetch("/api/books");
@@ -482,25 +910,31 @@
         }
 
         const result = await response.json();
-        books = result.data;
+
+        books = Array.isArray(result.data)
+          ? result.data
+          : [];
 
         bookCount.textContent =
-          `${String(books.length).padStart(2, "0")} TITLES / COLLECTION`;
+          `${String(books.length).padStart(2, "0")} TITLES IN THE COLLECTION`;
 
         displayBooks(books);
 
       } catch (error) {
-        bookCount.textContent = "UNAVAILABLE";
+        bookCount.textContent = "COLLECTION UNAVAILABLE";
 
         const message = document.createElement("p");
         message.className = "empty";
-        message.textContent = "The collection is currently unavailable.";
+        message.textContent =
+          "The reading room is temporarily unavailable. Please try again.";
 
         bookList.replaceChildren(message);
+
         console.error("Collection error:", error);
       }
     }
 
+    // Search by title, author or genre.
     searchInput.addEventListener("input", () => {
       const query = searchInput.value.trim().toLowerCase();
 
@@ -513,12 +947,21 @@
       displayBooks(filtered);
     });
 
-    document.getElementById("closeDialog").addEventListener("click", () => {
-      dialog.close();
+    // Close the book details dialog.
+    document.getElementById("closeDialog")
+      .addEventListener("click", () => {
+        dialog.close();
+      });
+
+    // Also close the dialog when the backdrop is clicked.
+    dialog.addEventListener("click", event => {
+      if (event.target === dialog) {
+        dialog.close();
+      }
     });
 
+    // Start loading the collection.
     loadBooks();
   </script>
-
 </body>
 </html>
