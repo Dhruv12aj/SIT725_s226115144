@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="The Reading Atlas - A minimal editorial book library.">
+
+  <title>The Reading Atlas — A Literary Archive</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+
+<body>
+  <header>
+    <div class="container navigation">
+      <div class="logo">THE READING ATLAS.</div>
+      <div class="student">DEAKIN UNIVERSITY · s226115144</div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="homeSection">
+      <div class="container">
+        <p class="eyebrow">An Independent Literary Archive</p>
+        <h1>Five books.<br>Five different worlds.</h1>
+
+        <p class="hero-description">
+          A considered collection of stories, ideas and perspectives.
+          Explore the archive and discover your next literary journey.
+        </p>
+
+        <button class="explore-button" id="getBooksBtn">
+          GET ALL BOOKS <span>→</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="collection" id="collectionSection">
+      <div class="container">
+        <div class="section-top">
+          <div>
+            <p class="eyebrow">The Literary Archive</p>
+            <h2>The Collection.</h2>
+          </div>
+          <p class="count" id="bookCount">0 BOOKS</p>
+        </div>
+
+        <div class="filters">
+          <input type="search" id="searchInput"
+            placeholder="Search title or author..."
+            aria-label="Search books">
+
+          <select id="genreFilter" aria-label="Filter by genre">
+            <option value="">All genres</option>
+          </select>
+
+          <select id="sortSelect" aria-label="Sort books">
+            <option value="default">Original order</option>
+            <option value="title">Title: A–Z</option>
+            <option value="price-low">Price: Low to High</option>
+            <option value="price-high">Price: High to Low</option>
+          </select>
+        </div>
+
+        <div class="message" id="collectionMessage"></div>
+        <div class="book-list" id="bookList"></div>
+      </div>
+    </section>
+
+    <section class="details" id="detailsSection">
+      <div class="container">
+        <button class="back-button" id="backBtn">
+          ← BACK TO COLLECTION
+        </button>
+
+        <div class="message" id="detailsMessage"></div>
+
+        <article class="detail-content" id="detailContent" hidden>
+          <p class="detail-number" id="detailNumber"></p>
+          <h2 id="detailTitle"></h2>
+          <p class="detail-author" id="detailAuthor"></p>
+
+          <div class="detail-tags">
+            <span id="detailYear"></span>
+            <span id="detailGenre"></span>
+          </div>
+
+          <h3>About the Book</h3>
+          <p class="summary" id="detailSummary"></p>
+
+          <div class="detail-price" id="detailPrice"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-content">
+      <span>THE READING ATLAS · A LITERARY ARCHIVE</span>
+      <span>SIT725 · APPLIED SOFTWARE ENGINEERING</span>
+    </div>
+  </footer>
+</body>
+</html>
