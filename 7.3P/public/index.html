@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+        content="SentinelOps - Real-Time Security Operations Dashboard">
+
+    <title>SentinelOps | Security Operations</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Socket.IO client -->
+    <script src="/socket.io/socket.io.js"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Application JavaScript -->
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <header class="topbar">
+
+        <div class="brand">
+            <div class="brand-icon">S</div>
+
+            <div class="brand-text">
+                <h1>SentinelOps</h1>
+                <p>Security Operations Centre</p>
+            </div>
+        </div>
+
+        <div class="topbar-right">
+
+            <div class="connection-indicator">
+                <span class="status-dot"></span>
+                <span id="connectionStatus">Connecting...</span>
+            </div>
+
+            <span class="environment-label">
+                SIMULATED ENVIRONMENT
+            </span>
+
+        </div>
+
+    </header>
+
+
+    <main class="dashboard">
+
+        <!-- Dashboard heading -->
+        <section class="welcome-section">
+
+            <div>
+                <p class="eyebrow">SECURITY OVERVIEW</p>
+
+                <h2>Security Alert Dashboard</h2>
+
+                <p class="welcome-description">
+                    Monitor security incidents and review real-time
+                    alert activity from one central dashboard.
+                </p>
+            </div>
+
+            <div class="user-counter">
+                <span class="counter-label">Connected users</span>
+                <strong id="connectedUsers">0</strong>
+            </div>
+
+        </section>
+
+
+        <!-- Statistics -->
+        <section class="stats-grid">
+
+            <article class="stat-card">
+                <div class="stat-heading">
+                    <span>Total Incidents</span>
+                    <span class="stat-icon blue">01</span>
+                </div>
+
+                <h3 id="totalAlerts">0</h3>
+
+                <p>Recorded security incidents</p>
+            </article>
+
+
+            <article class="stat-card">
+                <div class="stat-heading">
+                    <span>High & Critical Alerts</span>
+                    <span class="stat-icon red">02</span>
+                </div>
+
+                <h3 id="highAlerts">0</h3>
+
+                <p>Priority incidents requiring attention</p>
+            </article>
+
+
+            <article class="stat-card">
+                <div class="stat-heading">
+                    <span>Under Investigation</span>
+                    <span class="stat-icon amber">03</span>
+                </div>
+
+                <h3 id="investigatingAlerts">0</h3>
+
+                <p>Incidents currently being reviewed</p>
+            </article>
+
+        </section>
+
+
+        <!-- Charts -->
+        <section class="charts-grid">
+
+            <article class="panel chart-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h3>Live Alert Activity</h3>
+
+                        <p>Incident activity over the last 60 minutes</p>
+                    </div>
+
+                    <span class="live-label">
+                        <span class="small-live-dot"></span>
+                        LIVE
+                    </span>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="alertTrendChart"></canvas>
+                </div>
+
+            </article>
+
+
+            <article class="panel chart-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h3>Severity Breakdown</h3>
+
+                        <p>Distribution of current incidents</p>
+                    </div>
+                </div>
+
+                <div class="chart-container doughnut-container">
+                    <canvas id="severityChart"></canvas>
+                </div>
+
+            </article>
+
+        </section>
+
+
+        <!-- Main content -->
+        <section class="content-grid">
+
+            <!-- Incident feed -->
+            <article class="panel incident-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <h3>Live Incident Feed</h3>
+
+                        <p>Recent security events and their status</p>
+                    </div>
+
+                    <span class="feed-label">Incident Monitor</span>
+
+                </div>
+
+                <div id="alertList" class="alert-list">
+
+                    <p class="empty-state">
+                        Waiting for security incidents...
+                    </p>
+
+                </div>
+
+            </article>
+
+
+            <!-- Create incident -->
+            <article class="panel form-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <h3>Create Security Alert</h3>
+
+                        <p>Manually report a security incident</p>
+                    </div>
+
+                </div>
+
+
+                <form id="alertForm">
+
+                    <div class="form-group">
+
+                        <label for="alertTitle">
+                            Incident Title
+                        </label>
+
+                        <input
+                            type="text"
+                            id="alertTitle"
+                            placeholder="Enter incident title"
+                            maxlength="120"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="alertCategory">
+                            Incident Category
+                        </label>
+
+                        <select id="alertCategory" required>
+
+                            <option value="">Select category</option>
+
+                            <option value="Authentication">
+                                Authentication
+                            </option>
+
+                            <option value="Network">
+                                Network
+                            </option>
+
+                            <option value="Malware">
+                                Malware
+                            </option>
+
+                            <option value="Data Security">
+                                Data Security
+                            </option>
+
+                            <option value="Web Security">
+                                Web Security
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="alertSeverity">
+                            Severity Level
+                        </label>
+
+                        <select id="alertSeverity" required>
+
+                            <option value="">Select severity</option>
+
+                            <option value="Critical">
+                                Critical
+                            </option>
+
+                            <option value="High">
+                                High
+                            </option>
+
+                            <option value="Medium">
+                                Medium
+                            </option>
+
+                            <option value="Low">
+                                Low
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <button type="submit" class="submit-button">
+                        Publish Security Alert
+                    </button>
+
+                    <p id="formMessage" class="form-message"
+                        aria-live="polite"></p>
+
+                </form>
+
+            </article>
+
+        </section>
+
+
+        <!-- Footer -->
+        <footer class="dashboard-footer">
+
+            <p>
+                SentinelOps &copy; 2026 |
+                Real-Time Security Operations Dashboard
+            </p>
+
+            <p>
+                Demonstration data is simulated.
+            </p>
+
+        </footer>
+
+    </main>
+
+</body>
+
+</html>
