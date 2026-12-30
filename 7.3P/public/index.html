@@ -1,324 +1,339 @@
+
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <meta name="description"
-        content="SentinelOps - Real-Time Security Operations Dashboard">
-
-    <title>SentinelOps | Security Operations</title>
-
-    <link rel="stylesheet" href="style.css">
-
-    <!-- Socket.IO client -->
-    <script src="/socket.io/socket.io.js"></script>
-
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-    <!-- Application JavaScript -->
-    <script src="script.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BountyHub - Bug Bounty Collaboration</title>
+  <link rel="stylesheet" href="/style.css">
 </head>
-
 <body>
+<div class="app-layout">
 
-    <!-- Navigation -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2 20 5v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z"/>
+          <circle cx="12" cy="11" r="3"/>
+          <path d="M12 8v6M9 11h6"/>
+        </svg>
+      </div>
+      <div>
+        <h2>BountyHub</h2>
+        <small>Bug Bounty Platform</small>
+      </div>
+    </div>
+
+    <p class="nav-heading">WORKSPACE</p>
+    <nav>
+      <button class="nav-item active" data-view="overviewView">
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="3" width="8" height="8" rx="1"/>
+          <rect x="13" y="3" width="8" height="5" rx="1"/>
+          <rect x="13" y="10" width="8" height="11" rx="1"/>
+          <rect x="3" y="13" width="8" height="8" rx="1"/>
+        </svg>
+        Overview
+      </button>
+
+      <button class="nav-item" data-view="reportsView">
+        <svg viewBox="0 0 24 24">
+          <path d="M7 3h7l5 5v13H7z"/>
+          <path d="M14 3v5h5M10 13h6M10 17h6"/>
+        </svg>
+        Vulnerability Reports
+      </button>
+
+      <button class="nav-item" data-view="collaborationView">
+        <svg viewBox="0 0 24 24">
+          <path d="M21 11.5a8.4 8.4 0 0 1-9 8.5 9 9 0 0 1-4-.9L3 21l1.9-4.4A8.4 8.4 0 1 1 21 11.5z"/>
+          <path d="M8 12h.01M12 12h.01M16 12h.01"/>
+        </svg>
+        Collaboration
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <span class="online-dot"></span>
+      <div>
+        <strong>Demo Programme</strong>
+        <small>Active workspace</small>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
     <header class="topbar">
-
-        <div class="brand">
-            <div class="brand-icon">S</div>
-
-            <div class="brand-text">
-                <h1>SentinelOps</h1>
-                <p>Security Operations Centre</p>
-            </div>
-        </div>
-
-        <div class="topbar-right">
-
-            <div class="connection-indicator">
-                <span class="status-dot"></span>
-                <span id="connectionStatus">Connecting...</span>
-            </div>
-
-            <span class="environment-label">
-                SIMULATED ENVIRONMENT
-            </span>
-
-        </div>
-
+      <strong id="pageHeading">Programme Overview</strong>
+      <div class="connection-area">
+        <span class="online-dot" id="connectionDot"></span>
+        <span id="connectionStatus">Connecting...</span>
+        <span class="online-count"><span id="userCount">0</span> online</span>
+      </div>
     </header>
 
+    <section class="identity-bar">
+      <div class="identity-fields">
+        <label for="userName">Name</label>
+        <input id="userName" type="text" placeholder="Enter your name">
 
-    <main class="dashboard">
+        <label for="userRole">Role</label>
+        <select id="userRole">
+          <option value="Researcher">Researcher</option>
+          <option value="Triager">Triager</option>
+        </select>
 
-        <!-- Dashboard heading -->
-        <section class="welcome-section">
+        <button id="joinButton" class="primary-button">Join workspace</button>
+      </div>
+      <p id="roleMessage">Choose your name and role to join.</p>
+    </section>
 
+    <!-- Overview -->
+    <section class="workspace-view" id="overviewView">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">PROGRAMME DASHBOARD</p>
+          <h1>Web Security Programme</h1>
+          <p>Manage vulnerability reports and collaborate with security researchers.</p>
+        </div>
+        <span class="active-label">● Active</span>
+      </div>
+
+      <div class="welcome-panel">
+        <div class="welcome-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2 20 5v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z"/>
+            <path d="m8.5 12 2.3 2.3 4.7-5"/>
+          </svg>
+        </div>
+        <div>
+          <h2>Discover. Report. Secure.</h2>
+          <p>A collaborative workspace for submitting vulnerabilities, reviewing security findings and sharing investigation updates.</p>
+        </div>
+      </div>
+
+      <div class="section-heading">
+        <h2>Report statistics</h2>
+        <p>Live programme activity</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-top">
+            <span>Total Reports</span>
+            <span class="stat-icon blue">▤</span>
+          </div>
+          <strong id="totalReports">0</strong>
+          <small>All submitted findings</small>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-top">
+            <span>New Reports</span>
+            <span class="stat-icon orange">◷</span>
+          </div>
+          <strong id="newReports">0</strong>
+          <small>Awaiting review</small>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-top">
+            <span>Under Review</span>
+            <span class="stat-icon purple">⌕</span>
+          </div>
+          <strong id="reviewReports">0</strong>
+          <small>Being investigated</small>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-top">
+            <span>Resolved</span>
+            <span class="stat-icon green">✓</span>
+          </div>
+          <strong id="resolvedReports">0</strong>
+          <small>Completed findings</small>
+        </div>
+      </div>
+
+      <div class="content-panel programme-panel">
+        <div class="panel-title-row">
+          <h2>Programme information</h2>
+          <span class="small-shield">◇ Security</span>
+        </div>
+        <div class="info-row">
+          <strong>Purpose</strong>
+          <p>Identify and document security vulnerabilities in the demo programme.</p>
+        </div>
+        <div class="info-row">
+          <strong>In-scope testing</strong>
+          <p>Demo web application and authorised test endpoints.</p>
+        </div>
+        <div class="info-row">
+          <strong>Reporting requirements</strong>
+          <p>Include the affected asset, reproduction steps and potential impact.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reports -->
+    <section class="workspace-view hidden" id="reportsView">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">SECURITY FINDINGS</p>
+          <h1>Vulnerability Reports</h1>
+          <p>Submit and review security vulnerabilities.</p>
+        </div>
+      </div>
+
+      <div class="reports-layout">
+        <div class="content-panel" id="researcherSection">
+          <div class="panel-title-row">
+            <h2>Submit a vulnerability</h2>
+            <span class="section-icon">＋</span>
+          </div>
+          <p class="panel-description">Describe the security issue.</p>
+
+          <form id="reportForm">
+            <label for="reportTitle">Report title</label>
+            <input id="reportTitle" required minlength="5" maxlength="120"
+              placeholder="e.g. Broken access control">
+
+            <label for="reportAsset">Affected asset</label>
+            <input id="reportAsset" required minlength="3" maxlength="200"
+              placeholder="e.g. /api/profile">
+
+            <label for="reportType">Vulnerability type</label>
+            <select id="reportType" required>
+              <option value="">Select vulnerability type</option>
+              <option>Broken Access Control</option>
+              <option>Cross-Site Scripting</option>
+              <option>SQL Injection</option>
+              <option>Authentication Issue</option>
+              <option>Information Disclosure</option>
+              <option>Security Misconfiguration</option>
+              <option>Other</option>
+            </select>
+
+            <label for="reportDescription">Technical description</label>
+            <textarea id="reportDescription" rows="5" required minlength="20"
+              maxlength="2000"
+              placeholder="Explain the vulnerability, its impact and reproduction steps..."></textarea>
+
+            <button id="submitReportButton" type="submit" class="primary-button">
+              Submit report
+            </button>
+            <p id="reportMessage" class="form-message"></p>
+          </form>
+        </div>
+
+        <div class="content-panel">
+          <div class="panel-title-row">
             <div>
-                <p class="eyebrow">SECURITY OVERVIEW</p>
-
-                <h2>Security Alert Dashboard</h2>
-
-                <p class="welcome-description">
-                    Monitor security incidents and review real-time
-                    alert activity from one central dashboard.
-                </p>
+              <h2>Vulnerability reports</h2>
+              <p class="panel-description">Live submissions</p>
             </div>
+            <span id="queueCount" class="queue-count">0 reports</span>
+          </div>
 
-            <div class="user-counter">
-                <span class="counter-label">Connected users</span>
-                <strong id="connectedUsers">0</strong>
+          <label for="statusFilter">Filter reports</label>
+          <select id="statusFilter">
+            <option value="All">All Reports</option>
+            <option value="New">New</option>
+            <option value="Triaging">Triaging</option>
+            <option value="Accepted">Accepted</option>
+            <option value="Resolved">Resolved</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+
+          <div id="reportList" class="report-list">
+            <div class="empty-state">
+              <strong>No reports found</strong>
+              <p>Submitted reports will appear here.</p>
             </div>
-
-        </section>
-
-
-        <!-- Statistics -->
-        <section class="stats-grid">
-
-            <article class="stat-card">
-                <div class="stat-heading">
-                    <span>Total Incidents</span>
-                    <span class="stat-icon blue">01</span>
-                </div>
-
-                <h3 id="totalAlerts">0</h3>
-
-                <p>Recorded security incidents</p>
-            </article>
-
-
-            <article class="stat-card">
-                <div class="stat-heading">
-                    <span>High & Critical Alerts</span>
-                    <span class="stat-icon red">02</span>
-                </div>
-
-                <h3 id="highAlerts">0</h3>
-
-                <p>Priority incidents requiring attention</p>
-            </article>
-
-
-            <article class="stat-card">
-                <div class="stat-heading">
-                    <span>Under Investigation</span>
-                    <span class="stat-icon amber">03</span>
-                </div>
-
-                <h3 id="investigatingAlerts">0</h3>
-
-                <p>Incidents currently being reviewed</p>
-            </article>
-
-        </section>
-
-
-        <!-- Charts -->
-        <section class="charts-grid">
-
-            <article class="panel chart-panel">
-
-                <div class="panel-heading">
-                    <div>
-                        <h3>Live Alert Activity</h3>
-
-                        <p>Incident activity over the last 60 minutes</p>
-                    </div>
-
-                    <span class="live-label">
-                        <span class="small-live-dot"></span>
-                        LIVE
-                    </span>
-                </div>
-
-                <div class="chart-container">
-                    <canvas id="alertTrendChart"></canvas>
-                </div>
-
-            </article>
-
-
-            <article class="panel chart-panel">
-
-                <div class="panel-heading">
-                    <div>
-                        <h3>Severity Breakdown</h3>
-
-                        <p>Distribution of current incidents</p>
-                    </div>
-                </div>
-
-                <div class="chart-container doughnut-container">
-                    <canvas id="severityChart"></canvas>
-                </div>
-
-            </article>
-
-        </section>
-
-
-        <!-- Main content -->
-        <section class="content-grid">
-
-            <!-- Incident feed -->
-            <article class="panel incident-panel">
-
-                <div class="panel-heading">
-
-                    <div>
-                        <h3>Live Incident Feed</h3>
-
-                        <p>Recent security events and their status</p>
-                    </div>
-
-                    <span class="feed-label">Incident Monitor</span>
-
-                </div>
-
-                <div id="alertList" class="alert-list">
-
-                    <p class="empty-state">
-                        Waiting for security incidents...
-                    </p>
-
-                </div>
-
-            </article>
-
-
-            <!-- Create incident -->
-            <article class="panel form-panel">
-
-                <div class="panel-heading">
-
-                    <div>
-                        <h3>Create Security Alert</h3>
-
-                        <p>Manually report a security incident</p>
-                    </div>
-
-                </div>
-
-
-                <form id="alertForm">
-
-                    <div class="form-group">
-
-                        <label for="alertTitle">
-                            Incident Title
-                        </label>
-
-                        <input
-                            type="text"
-                            id="alertTitle"
-                            placeholder="Enter incident title"
-                            maxlength="120"
-                            required
-                        >
-
-                    </div>
-
-
-                    <div class="form-group">
-
-                        <label for="alertCategory">
-                            Incident Category
-                        </label>
-
-                        <select id="alertCategory" required>
-
-                            <option value="">Select category</option>
-
-                            <option value="Authentication">
-                                Authentication
-                            </option>
-
-                            <option value="Network">
-                                Network
-                            </option>
-
-                            <option value="Malware">
-                                Malware
-                            </option>
-
-                            <option value="Data Security">
-                                Data Security
-                            </option>
-
-                            <option value="Web Security">
-                                Web Security
-                            </option>
-
-                        </select>
-
-                    </div>
-
-
-                    <div class="form-group">
-
-                        <label for="alertSeverity">
-                            Severity Level
-                        </label>
-
-                        <select id="alertSeverity" required>
-
-                            <option value="">Select severity</option>
-
-                            <option value="Critical">
-                                Critical
-                            </option>
-
-                            <option value="High">
-                                High
-                            </option>
-
-                            <option value="Medium">
-                                Medium
-                            </option>
-
-                            <option value="Low">
-                                Low
-                            </option>
-
-                        </select>
-
-                    </div>
-
-
-                    <button type="submit" class="submit-button">
-                        Publish Security Alert
-                    </button>
-
-                    <p id="formMessage" class="form-message"
-                        aria-live="polite"></p>
-
-                </form>
-
-            </article>
-
-        </section>
-
-
-        <!-- Footer -->
-        <footer class="dashboard-footer">
-
-            <p>
-                SentinelOps &copy; 2026 |
-                Real-Time Security Operations Dashboard
-            </p>
-
-            <p>
-                Demonstration data is simulated.
-            </p>
-
-        </footer>
-
-    </main>
-
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collaboration -->
+    <section class="workspace-view hidden" id="collaborationView">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">REPORT INVESTIGATION</p>
+          <h1>Collaboration</h1>
+          <p>Review findings and discuss vulnerability reports.</p>
+        </div>
+      </div>
+
+      <div class="collaboration-layout">
+        <div class="content-panel">
+          <div class="panel-title-row">
+            <h2>Report details</h2>
+            <span class="section-icon">⌕</span>
+          </div>
+          <p class="panel-description">Select a report from the reports workspace.</p>
+
+          <div id="reportDetails" class="report-details">
+            <div class="empty-state">
+              <strong>No report selected</strong>
+              <p>Select a report to view its details.</p>
+            </div>
+          </div>
+
+          <div id="triageControls" class="triage-controls hidden">
+            <h3>Triage decision</h3>
+            <label for="severitySelect">Severity</label>
+            <select id="severitySelect">
+              <option>Low</option>
+              <option>Medium</option>
+              <option>High</option>
+              <option>Critical</option>
+            </select>
+
+            <label for="statusSelect">Status</label>
+            <select id="statusSelect">
+              <option>New</option>
+              <option>Triaging</option>
+              <option>Accepted</option>
+              <option>Resolved</option>
+              <option>Rejected</option>
+            </select>
+
+            <button id="updateReportButton" class="primary-button">Update report</button>
+            <p id="triageMessage" class="form-message"></p>
+          </div>
+        </div>
+
+        <div class="content-panel">
+          <div class="panel-title-row">
+            <div>
+              <h2>Discussion</h2>
+              <p class="panel-description">Real-time report comments</p>
+            </div>
+            <span class="live-label">● LIVE</span>
+          </div>
+
+          <div id="commentList" class="comment-list">
+            <div class="empty-state">
+              <strong>No discussion yet</strong>
+              <p>Select a report to start collaborating.</p>
+            </div>
+          </div>
+
+          <form id="commentForm" class="comment-form">
+            <input id="commentInput" placeholder="Write a comment..." required maxlength="500">
+            <button type="submit" class="primary-button">Send</button>
+          </form>
+          <p id="commentMessage" class="form-message"></p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/script.js"></script>
 </body>
-
 </html>

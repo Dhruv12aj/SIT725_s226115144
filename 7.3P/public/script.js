@@ -1,386 +1,434 @@
+
 const socket = io();
 
-const alertForm = document.getElementById('alertForm');
-const alertList = document.getElementById('alertList');
-const formMessage = document.getElementById('formMessage');
+let currentUser = null;
+let reports = [];
+let selectedReportId = null;
+let pendingReport = null;
 
-const totalAlerts = document.getElementById('totalAlerts');
-const highAlerts = document.getElementById('highAlerts');
-const investigatingAlerts = document.getElementById('investigatingAlerts');
-const connectedUsers = document.getElementById('connectedUsers');
-const connectionStatus = document.getElementById('connectionStatus');
+const $ = (id) => document.getElementById(id);
 
-let alerts = [];
+const el = {
+  connectionStatus: $("connectionStatus"),
+  connectionDot: $("connectionDot"),
+  userCount: $("userCount"),
+  userName: $("userName"),
+  userRole: $("userRole"),
+  joinButton: $("joinButton"),
+  roleMessage: $("roleMessage"),
+  researcherSection: $("researcherSection"),
+  reportForm: $("reportForm"),
+  reportMessage: $("reportMessage"),
+  reportList: $("reportList"),
+  statusFilter: $("statusFilter"),
+  queueCount: $("queueCount"),
+  totalReports: $("totalReports"),
+  newReports: $("newReports"),
+  reviewReports: $("reviewReports"),
+  resolvedReports: $("resolvedReports"),
+  reportDetails: $("reportDetails"),
+  triageControls: $("triageControls"),
+  severitySelect: $("severitySelect"),
+  statusSelect: $("statusSelect"),
+  updateReportButton: $("updateReportButton"),
+  triageMessage: $("triageMessage"),
+  commentList: $("commentList"),
+  commentForm: $("commentForm"),
+  commentInput: $("commentInput"),
+  commentMessage: $("commentMessage")
+};
 
-let alertTrendChart;
-let severityChart;
-
-// Connection status
-socket.on('connect', () => {
-    connectionStatus.textContent = 'Live connection';
-});
-
-socket.on('disconnect', () => {
-    connectionStatus.textContent = 'Disconnected';
-});
-
-// Calculate severity totals
-function getSeverityCounts() {
-    return ['Critical', 'High', 'Medium', 'Low'].map(severity =>
-        alerts.filter(alert => alert.severity === severity).length
-    );
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[character]);
 }
 
-// Calculate activity over the previous 60 minutes
-function getTrendData() {
-    const labels = [];
-    const counts = [];
-
-    const now = Date.now();
-    const interval = 5 * 60 * 1000;
-
-    for (let i = 11; i >= 0; i--) {
-        const bucketEnd = now - (i * interval);
-        const bucketStart = bucketEnd - interval;
-
-        const label = new Date(bucketEnd).toLocaleTimeString('en', {
-            hour: '2-digit',
-            minute: '2-digit'
-        });
-
-        const count = alerts.filter(alert => {
-            const alertTime = new Date(alert.createdAt).getTime();
-
-            return (
-                !Number.isNaN(alertTime) &&
-                alertTime >= bucketStart &&
-                alertTime < bucketEnd
-            );
-        }).length;
-
-        labels.push(label);
-        counts.push(count);
-    }
-
-    return { labels, counts };
+function showMessage(element, message, type = "success") {
+  element.textContent = message;
+  element.className = `form-message ${type}`;
 }
 
-// Initialise charts
-function initialiseCharts() {
-    const trendCanvas = document.getElementById('alertTrendChart');
-    const severityCanvas = document.getElementById('severityChart');
-
-    if (typeof Chart === 'undefined') {
-        console.error('Chart.js could not be loaded.');
-        return;
-    }
-
-    const trend = getTrendData();
-
-    // Live activity line chart
-    alertTrendChart = new Chart(trendCanvas, {
-        type: 'line',
-
-        data: {
-            labels: trend.labels,
-
-            datasets: [{
-                label: 'Security Alerts',
-                data: trend.counts,
-
-                borderColor: '#168b91',
-                backgroundColor: 'rgba(22, 139, 145, 0.12)',
-
-                fill: true,
-                tension: 0.4,
-                borderWidth: 2,
-
-                pointRadius: 4,
-                pointHoverRadius: 6,
-                pointBackgroundColor: '#168b91'
-            }]
-        },
-
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-
-            animation: {
-                duration: 600
-            },
-
-            plugins: {
-                legend: {
-                    display: false
-                },
-
-                tooltip: {
-                    callbacks: {
-                        label: context =>
-                            `${context.parsed.y} security incidents`
-                    }
-                }
-            },
-
-            scales: {
-                y: {
-                    beginAtZero: true,
-
-                    ticks: {
-                        precision: 0
-                    },
-
-                    grid: {
-                        color: '#edf0f3'
-                    }
-                },
-
-                x: {
-                    grid: {
-                        display: false
-                    }
-                }
-            }
-        }
-    });
-
-    // Severity breakdown doughnut chart
-    severityChart = new Chart(severityCanvas, {
-        type: 'doughnut',
-
-        data: {
-            labels: ['Critical', 'High', 'Medium', 'Low'],
-
-            datasets: [{
-                data: getSeverityCounts(),
-
-                backgroundColor: [
-                    '#762d83',
-                    '#d94b50',
-                    '#d99a2b',
-                    '#27845c'
-                ],
-
-                borderWidth: 2,
-                borderColor: '#ffffff'
-            }]
-        },
-
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-
-            cutout: '68%',
-
-            plugins: {
-                legend: {
-                    position: 'bottom',
-
-                    labels: {
-                        usePointStyle: true,
-                        padding: 18
-                    }
-                }
-            }
-        }
-    });
-}
-
-// Refresh charts
-function updateCharts() {
-    if (!alertTrendChart || !severityChart) {
-        return;
-    }
-
-    const trend = getTrendData();
-
-    alertTrendChart.data.labels = trend.labels;
-
-    alertTrendChart.data.datasets[0].data = trend.counts;
-
-    alertTrendChart.update();
-
-    severityChart.data.datasets[0].data = getSeverityCounts();
-
-    severityChart.update();
-}
-
-// Update dashboard statistics
-function updateStatistics() {
-    totalAlerts.textContent = alerts.length;
-
-    highAlerts.textContent = alerts.filter(
-        alert => ['High', 'Critical'].includes(alert.severity)
-    ).length;
-
-    investigatingAlerts.textContent = alerts.filter(
-        alert => alert.status === 'Investigating'
-    ).length;
-
-    updateCharts();
-}
-
-// Format date
 function formatDate(value) {
-    const date = new Date(value);
-
-    return Number.isNaN(date.getTime())
-        ? 'Time unavailable'
-        : date.toLocaleString();
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "Date unavailable"
+    : date.toLocaleString();
 }
 
-// Create incident card
-function createAlertCard(alert) {
-    const card = document.createElement('article');
-
-    card.className = `alert-card ${alert.severity.toLowerCase()}`;
-
-    const top = document.createElement('div');
-    top.className = 'alert-top';
-
-    const details = document.createElement('div');
-
-    const title = document.createElement('h4');
-    title.textContent = alert.title;
-
-    const category = document.createElement('p');
-    category.textContent = `Category: ${alert.category}`;
-
-    const time = document.createElement('p');
-    time.textContent = `Reported: ${formatDate(alert.createdAt)}`;
-
-    details.append(title, category, time);
-
-    const badge = document.createElement('span');
-
-    badge.className = `severity ${alert.severity.toLowerCase()}`;
-    badge.textContent = alert.severity;
-
-    top.append(details, badge);
-
-    const actions = document.createElement('div');
-    actions.className = 'alert-actions';
-
-    const statusText = document.createElement('p');
-    statusText.textContent = `Status: ${alert.status}`;
-
-    const statusSelect = document.createElement('select');
-
-    ['Open', 'Investigating', 'Resolved'].forEach(status => {
-        const option = document.createElement('option');
-
-        option.value = status;
-        option.textContent = status;
-
-        statusSelect.appendChild(option);
-    });
-
-    statusSelect.value = alert.status;
-
-    statusSelect.addEventListener('change', () => {
-        socket.emit('alert:update-status', {
-            id: alert.id,
-            status: statusSelect.value
-        });
-    });
-
-    actions.append(statusText, statusSelect);
-
-    card.append(top, actions);
-
-    return card;
+function resetSubmitButton() {
+  const button = $("submitReportButton");
+  button.disabled = false;
+  button.textContent = "Submit report";
 }
 
-// Render incidents
-function renderAlerts() {
-    alertList.replaceChildren();
-
-    if (alerts.length === 0) {
-        const empty = document.createElement('p');
-
-        empty.className = 'empty-state';
-        empty.textContent = 'No security incidents reported.';
-
-        alertList.appendChild(empty);
-
-        return;
-    }
-
-    alerts.forEach(alert => {
-        alertList.appendChild(createAlertCard(alert));
-    });
+function findReport(id) {
+  return reports.find((report) => Number(report.id) === Number(id));
 }
 
-// Receive initial dashboard data
-socket.on('dashboard:initial-data', data => {
-    alerts = data.alerts || [];
+function updateStatistics() {
+  el.totalReports.textContent = reports.length;
+  el.newReports.textContent =
+    reports.filter((r) => r.status === "New").length;
+  el.reviewReports.textContent =
+    reports.filter((r) => r.status === "Triaging").length;
+  el.resolvedReports.textContent =
+    reports.filter((r) => r.status === "Resolved").length;
+}
 
-    connectedUsers.textContent = data.connectedUsers;
+function renderReports() {
+  const filter = el.statusFilter.value;
+  const filtered = reports.filter((report) =>
+    filter === "All" || report.status === filter
+  );
 
-    renderAlerts();
-    updateStatistics();
-});
+  el.queueCount.textContent =
+    `${filtered.length} ${filtered.length === 1 ? "report" : "reports"}`;
 
-// Connected user count
-socket.on('dashboard:user-count', count => {
-    connectedUsers.textContent = count;
-});
+  if (!filtered.length) {
+    el.reportList.innerHTML = `
+      <div class="empty-state">
+        <strong>No reports found</strong>
+        <p>There are no reports matching this filter.</p>
+      </div>`;
+    return;
+  }
 
-// Receive new incidents
-socket.on('alert:created', newAlert => {
-    alerts.unshift(newAlert);
+  el.reportList.innerHTML = filtered.map((report) => `
+    <article class="report-card">
+      <div class="report-card-header">
+        <div>
+          <h4>#${escapeHTML(report.id)} – ${escapeHTML(report.title)}</h4>
+          <p>${escapeHTML(report.type)}</p>
+        </div>
+        <div>
+          <span class="badge severity-${escapeHTML(report.severity)}">
+            ${escapeHTML(report.severity)}
+          </span>
+          <span class="badge status-${escapeHTML(report.status)}">
+            ${escapeHTML(report.status)}
+          </span>
+        </div>
+      </div>
 
-    // Keep the client-side history consistent with the server
-    alerts = alerts.slice(0, 100);
+      <div class="report-meta">
+        <span>Researcher: ${escapeHTML(report.researcher)}</span>
+        <span>Asset: ${escapeHTML(report.asset)}</span>
+        <span>${escapeHTML(formatDate(report.createdAt))}</span>
+      </div>
 
-    renderAlerts();
-    updateStatistics();
+      <div class="report-actions">
+        <button class="secondary-btn" type="button"
+          data-report-id="${escapeHTML(report.id)}">
+          View Details
+        </button>
+      </div>
+    </article>
+  `).join("");
 
-    formMessage.textContent =
-        'New security incident received.';
-});
+  el.reportList.querySelectorAll("[data-report-id]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const report = findReport(button.dataset.reportId);
+      if (!report) return;
 
-// Receive status updates
-socket.on('alert:updated', updatedAlert => {
-    alerts = alerts.map(alert =>
-        alert.id === updatedAlert.id ? updatedAlert : alert
-    );
-
-    renderAlerts();
-    updateStatistics();
-});
-
-// Receive errors
-socket.on('alert:error', message => {
-    formMessage.textContent = message;
-});
-
-// Submit manually created incident
-alertForm.addEventListener('submit', event => {
-    event.preventDefault();
-
-    const title = document.getElementById('alertTitle').value.trim();
-
-    const category = document.getElementById('alertCategory').value;
-
-    const severity = document.getElementById('alertSeverity').value;
-
-    if (!title || !category || !severity) {
-        formMessage.textContent = 'Please complete all fields.';
-        return;
-    }
-
-    socket.emit('alert:create', {
-        title,
-        category,
-        severity
+      selectedReportId = report.id;
+      renderReportDetails(report);
+      showWorkspace("collaborationView");
     });
+  });
+}
 
-    alertForm.reset();
+function showWorkspace(viewId) {
+  document.querySelectorAll(".workspace-view").forEach((view) => {
+    view.classList.toggle("hidden", view.id !== viewId);
+  });
+
+  document.querySelectorAll(".nav-item").forEach((button) => {
+    button.classList.toggle("active", button.dataset.view === viewId);
+  });
+
+  const headings = {
+    overviewView: "Programme Overview",
+    reportsView: "Vulnerability Reports",
+    collaborationView: "Collaboration"
+  };
+
+  $("pageHeading").textContent = headings[viewId];
+}
+
+function renderReportDetails(report) {
+  el.reportDetails.innerHTML = `
+    <h3>#${escapeHTML(report.id)} – ${escapeHTML(report.title)}</h3>
+    <p><strong>Affected asset:</strong> ${escapeHTML(report.asset)}</p>
+    <p><strong>Vulnerability type:</strong> ${escapeHTML(report.type)}</p>
+    <p><strong>Description:</strong><br>${escapeHTML(report.description)}</p>
+    <p><strong>Researcher:</strong> ${escapeHTML(report.researcher)}</p>
+    <p><strong>Triager:</strong> ${escapeHTML(report.triager || "Not assigned")}</p>
+    <p><strong>Severity:</strong>
+      <span class="badge severity-${escapeHTML(report.severity)}">${escapeHTML(report.severity)}</span>
+    </p>
+    <p><strong>Status:</strong>
+      <span class="badge status-${escapeHTML(report.status)}">${escapeHTML(report.status)}</span>
+    </p>
+    <p><strong>Submitted:</strong> ${escapeHTML(formatDate(report.createdAt))}</p>
+  `;
+
+  const canTriage = currentUser?.role === "Triager";
+  el.triageControls.classList.toggle("hidden", !canTriage);
+
+  if (canTriage) {
+    el.severitySelect.value = report.severity;
+    el.statusSelect.value = report.status;
+  }
+
+  renderComments(report);
+}
+
+function renderComments(report) {
+  const comments = Array.isArray(report.comments) ? report.comments : [];
+
+  if (!comments.length) {
+    el.commentList.innerHTML = `
+      <div class="empty-state">
+        <strong>No discussion yet</strong>
+        <p>Be the first to add a comment.</p>
+      </div>`;
+    return;
+  }
+
+  el.commentList.innerHTML = comments.map((comment) => `
+    <div class="comment">
+      <strong>${escapeHTML(comment.author)} (${escapeHTML(comment.role)})</strong>
+      <p>${escapeHTML(comment.message)}</p>
+      <small>${escapeHTML(formatDate(comment.createdAt))}</small>
+    </div>
+  `).join("");
+
+  el.commentList.scrollTop = el.commentList.scrollHeight;
+}
+
+// Navigation
+document.querySelectorAll(".nav-item").forEach((button) => {
+  button.addEventListener("click", () => showWorkspace(button.dataset.view));
 });
 
-// Refresh the rolling 60-minute graph every 10 seconds
-setInterval(updateCharts, 10000);
+// Join workspace
+el.joinButton.addEventListener("click", () => {
+  const name = el.userName.value.trim();
+  const role = el.userRole.value;
 
-// Start charts
-initialiseCharts();
+  if (name.length < 2 || name.length > 40) {
+    showMessage(el.roleMessage, "Enter a name between 2 and 40 characters.", "error");
+    return;
+  }
+
+  if (!socket.connected) {
+    showMessage(el.roleMessage, "Server connection is unavailable.", "error");
+    return;
+  }
+
+  currentUser = { name, role };
+  socket.emit("user:join", currentUser);
+
+  el.userName.disabled = true;
+  el.userRole.disabled = true;
+  el.joinButton.disabled = true;
+  el.joinButton.textContent = "Joined";
+
+  el.researcherSection.classList.toggle("hidden", role !== "Researcher");
+
+  showMessage(el.roleMessage, `Welcome, ${name}. You joined as ${role}.`);
+});
+
+// Submit report
+el.reportForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  if (!currentUser || currentUser.role !== "Researcher") {
+    showMessage(el.reportMessage, "Join as a researcher first.", "error");
+    return;
+  }
+
+  const report = {
+    title: $("reportTitle").value.trim(),
+    asset: $("reportAsset").value.trim(),
+    type: $("reportType").value,
+    description: $("reportDescription").value.trim()
+  };
+
+  if (!report.title || !report.asset || !report.type || !report.description) {
+    showMessage(el.reportMessage, "Complete all report fields.", "error");
+    return;
+  }
+
+  pendingReport = report;
+  const button = $("submitReportButton");
+  button.disabled = true;
+  button.textContent = "Submitting...";
+
+  socket.emit("report:submit", report);
+});
+
+// Server sends initial reports
+socket.on("reports:initial", (initialReports) => {
+  reports = Array.isArray(initialReports) ? initialReports : [];
+  renderReports();
+  updateStatistics();
+
+  if (selectedReportId !== null) {
+    const selected = findReport(selectedReportId);
+    if (selected) renderReportDetails(selected);
+  }
+});
+
+// New report broadcast
+socket.on("report:created", (report) => {
+  const index = reports.findIndex((item) => item.id === report.id);
+
+  if (index === -1) reports.unshift(report);
+  else reports[index] = report;
+
+  renderReports();
+  updateStatistics();
+
+  // Match the pending submission to its broadcast.
+  if (
+    pendingReport &&
+    currentUser &&
+    report.researcher === currentUser.name &&
+    report.title === pendingReport.title &&
+    report.asset === pendingReport.asset
+  ) {
+    el.reportForm.reset();
+    resetSubmitButton();
+    pendingReport = null;
+    showMessage(el.reportMessage, `Report #${report.id} submitted successfully.`);
+  }
+});
+
+// Report updated broadcast
+socket.on("report:updated", (updatedReport) => {
+  const index = reports.findIndex((item) => item.id === updatedReport.id);
+
+  if (index === -1) reports.unshift(updatedReport);
+  else reports[index] = updatedReport;
+
+  renderReports();
+  updateStatistics();
+
+  const selected = findReport(selectedReportId);
+  if (selected) renderReportDetails(selected);
+});
+
+// Backend errors
+socket.on("report:error", (message) => {
+  resetSubmitButton();
+  pendingReport = null;
+  showMessage(el.reportMessage, message, "error");
+});
+
+socket.on("user:error", (message) => {
+  currentUser = null;
+  el.userName.disabled = false;
+  el.userRole.disabled = false;
+  el.joinButton.disabled = false;
+  el.joinButton.textContent = "Join workspace";
+  el.researcherSection.classList.add("hidden");
+  el.triageControls.classList.add("hidden");
+  showMessage(el.roleMessage, message, "error");
+});
+
+// Socket connection status
+socket.on("connect", () => {
+  el.connectionStatus.textContent = "Connected";
+  el.connectionDot.classList.remove("disconnected");
+
+  if (currentUser) {
+    socket.emit("user:join", currentUser);
+  }
+});
+
+socket.on("disconnect", () => {
+  el.connectionStatus.textContent = "Disconnected";
+  el.connectionDot.classList.add("disconnected");
+
+  el.userName.disabled = false;
+  el.userRole.disabled = false;
+  el.joinButton.disabled = false;
+  el.joinButton.textContent = "Join workspace";
+  resetSubmitButton();
+});
+
+socket.on("users:count", (count) => {
+  el.userCount.textContent = count;
+});
+
+// Triager updates report severity and status
+el.updateReportButton.addEventListener("click", () => {
+  if (!currentUser || currentUser.role !== "Triager") {
+    showMessage(el.triageMessage, "Join as a triager first.", "error");
+    return;
+  }
+
+  if (selectedReportId === null) {
+    showMessage(el.triageMessage, "Select a report first.", "error");
+    return;
+  }
+
+  el.updateReportButton.disabled = true;
+
+  socket.emit("report:update", {
+    id: selectedReportId,
+    severity: el.severitySelect.value,
+    status: el.statusSelect.value
+  });
+
+  setTimeout(() => {
+    el.updateReportButton.disabled = false;
+  }, 1000);
+});
+
+// Add comment
+el.commentForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  if (!currentUser) {
+    showMessage(el.commentMessage, "Join the workspace before commenting.", "error");
+    return;
+  }
+
+  if (selectedReportId === null) {
+    showMessage(el.commentMessage, "Select a report before commenting.", "error");
+    return;
+  }
+
+  const message = el.commentInput.value.trim();
+  if (!message) return;
+
+  socket.emit("comment:add", {
+    id: selectedReportId,
+    message
+  });
+
+  el.commentInput.value = "";
+});
+
+// New comment broadcast
+socket.on("comment:added", ({ reportId, comment }) => {
+  const report = findReport(reportId);
+  if (!report) return;
+
+  if (!Array.isArray(report.comments)) report.comments = [];
+  report.comments.push(comment);
+
+  if (Number(selectedReportId) === Number(reportId)) {
+    renderComments(report);
+  }
+});
+
+// Filter reports
+el.statusFilter.addEventListener("change", renderReports);

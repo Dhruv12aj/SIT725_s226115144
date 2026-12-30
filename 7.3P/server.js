@@ -1,216 +1,189 @@
-const express = require('express');
-const http = require('http');
-const { Server } = require('socket.io');
-const { randomUUID } = require('crypto');
+
+const express = require("express");
+const http = require("http");
+const { Server } = require("socket.io");
 
 const app = express();
-const httpServer = http.createServer(app);
-const io = new Server(httpServer);
+const server = http.createServer(app);
+const io = new Server(server);
 
 const PORT = 3000;
-const MAX_ALERTS = 100;
 
-app.use(express.static('public'));
-app.use(express.json());
+// Serve frontend files
+app.use(express.static("public"));
 
-// Eight simulated cybersecurity incident scenarios
-const incidentScenarios = [
-    {
-        title: 'Multiple Failed Login Attempts',
-        category: 'Authentication',
-        severity: 'High'
-    },
-    {
-        title: 'Suspicious SSH Login',
-        category: 'Authentication',
-        severity: 'High'
-    },
-    {
-        title: 'Port Scanning Activity',
-        category: 'Network',
-        severity: 'Medium'
-    },
-    {
-        title: 'Unusual Outbound Traffic',
-        category: 'Network',
-        severity: 'High'
-    },
-    {
-        title: 'Malware Detection',
-        category: 'Malware',
-        severity: 'Critical'
-    },
-    {
-        title: 'DNS Anomaly Detected',
-        category: 'Network',
-        severity: 'Medium'
-    },
-    {
-        title: 'Phishing URL Detected',
-        category: 'Web Security',
-        severity: 'High'
-    },
-    {
-        title: 'Repeated Firewall Denials',
-        category: 'Network',
-        severity: 'Low'
-    }
+// Temporary in-memory report storage
+const reports = [];
+
+let nextReportId = 1;
+const connectedUsers = new Map();
+
+const allowedSeverities = ["Critical", "High", "Medium", "Low"];
+
+const allowedStatuses = [
+  "New",
+  "Triaging",
+  "Accepted",
+  "Resolved",
+  "Rejected"
 ];
 
-// Select a random incident scenario
-function getRandomScenario() {
-    const index = Math.floor(
-        Math.random() * incidentScenarios.length
-    );
+io.on("connection", (socket) => {
+  console.log("User connected:", socket.id);
 
-    return incidentScenarios[index];
-}
+  // Send existing reports to the newly connected client
+  socket.emit("reports:initial", reports);
 
-// Temporary in-memory incident records
-const alerts = incidentScenarios.map((incident, index) => ({
-    id: randomUUID(),
-    ...incident,
-    status: index % 4 === 0 ? 'Investigating' : 'Open',
+  // Register user role
+  socket.on("user:join", (userData) => {
+    const role = userData?.role;
 
-    // Distribute initial incidents across the previous hour
-    createdAt: new Date(
-        Date.now() - (index * 7 * 60 * 1000)
-    ).toISOString(),
-
-    source: 'Simulated'
-}));
-
-// Add a new incident
-function addIncident(incident) {
-    const newAlert = {
-        id: randomUUID(),
-        ...incident,
-        status: 'Open',
-        createdAt: new Date().toISOString(),
-        source: 'Simulated'
-    };
-
-    alerts.unshift(newAlert);
-
-    if (alerts.length > MAX_ALERTS) {
-        alerts.pop();
+    if (!["Researcher", "Triager"].includes(role)) {
+      socket.emit("user:error", "Invalid user role.");
+      return;
     }
 
-    io.emit('alert:created', newAlert);
-
-    console.log(
-        `[SIMULATED INCIDENT] ${newAlert.severity}: ${newAlert.title}`
-    );
-}
-
-// Generate incidents at random intervals
-function scheduleNextIncident() {
-    const delay = Math.floor(
-        Math.random() * 7000
-    ) + 5000;
-
-    setTimeout(() => {
-        const scenario = getRandomScenario();
-
-        addIncident(scenario);
-
-        scheduleNextIncident();
-    }, delay);
-}
-
-// Handle new socket connections
-io.on('connection', (socket) => {
-    console.log(`Dashboard user connected: ${socket.id}`);
-
-    // Send initial dashboard data to this client
-    socket.emit('dashboard:initial-data', {
-        alerts,
-        connectedUsers: io.engine.clientsCount
+    connectedUsers.set(socket.id, {
+      role,
+      name: String(userData.name || "Guest").slice(0, 40)
     });
 
-    // Update connected-user count
-    io.emit('dashboard:user-count', io.engine.clientsCount);
+    io.emit("users:count", connectedUsers.size);
 
-    // Receive manually created alerts
-    socket.on('alert:create', (data) => {
-        const allowedCategories = [
-            'Authentication',
-            'Network',
-            'Malware',
-            'Data Security',
-            'Web Security'
-        ];
+    console.log(`${role} joined: ${socket.id}`);
+  });
 
-        if (
-            !data ||
-            typeof data.title !== 'string' ||
-            !data.title.trim() ||
-            data.title.trim().length > 120 ||
-            !allowedCategories.includes(data.category) ||
-            !['Low', 'Medium', 'High', 'Critical'].includes(data.severity)
-        ) {
-            socket.emit(
-                'alert:error',
-                'Invalid alert information.'
-            );
+  // Researcher submits a vulnerability report
+  socket.on("report:submit", (data) => {
+    const user = connectedUsers.get(socket.id);
 
-            return;
-        }
+    if (!user || user.role !== "Researcher") {
+      socket.emit("report:error", "Only researchers can submit reports.");
+      return;
+    }
 
-        addIncident({
-            title: data.title.trim(),
-            category: data.category,
-            severity: data.severity
-        });
+    const title = String(data?.title || "").trim();
+    const asset = String(data?.asset || "").trim();
+    const vulnerabilityType = String(data?.type || "").trim();
+    const description = String(data?.description || "").trim();
+
+    if (
+      title.length < 5 ||
+      title.length > 120 ||
+      asset.length < 3 ||
+      asset.length > 200 ||
+      vulnerabilityType.length < 3 ||
+      vulnerabilityType.length > 60 ||
+      description.length < 20 ||
+      description.length > 2000
+    ) {
+      socket.emit("report:error", "Please provide valid report details.");
+      return;
+    }
+
+    const report = {
+      id: nextReportId++,
+      title,
+      asset,
+      type: vulnerabilityType,
+      description,
+      severity: "Medium",
+      status: "New",
+      researcher: user.name,
+      triager: null,
+      createdAt: new Date().toISOString(),
+      comments: []
+    };
+
+    reports.unshift(report);
+
+    // Keep the in-memory collection bounded
+    if (reports.length > 200) {
+      reports.pop();
+    }
+
+    io.emit("report:created", report);
+
+    console.log("New report submitted:", report.id);
+  });
+
+  // Triager updates report severity or status
+  socket.on("report:update", (data) => {
+    const user = connectedUsers.get(socket.id);
+
+    if (!user || user.role !== "Triager") {
+      socket.emit("report:error", "Only triagers can update reports.");
+      return;
+    }
+
+    const report = reports.find((item) => item.id === Number(data?.id));
+
+    if (!report) {
+      socket.emit("report:error", "Report not found.");
+      return;
+    }
+
+    const severity = data?.severity;
+    const status = data?.status;
+
+    if (
+      !allowedSeverities.includes(severity) ||
+      !allowedStatuses.includes(status)
+    ) {
+      socket.emit("report:error", "Invalid severity or status.");
+      return;
+    }
+
+    report.severity = severity;
+    report.status = status;
+    report.triager = user.name;
+
+    io.emit("report:updated", report);
+
+    console.log("Report updated:", report.id);
+  });
+
+  // Add a comment to a vulnerability report
+  socket.on("comment:add", (data) => {
+    const user = connectedUsers.get(socket.id);
+
+    if (!user) {
+      socket.emit("report:error", "Join the platform first.");
+      return;
+    }
+
+    const report = reports.find((item) => item.id === Number(data?.id));
+    const message = String(data?.message || "").trim();
+
+    if (!report || message.length < 1 || message.length > 500) {
+      socket.emit("report:error", "Invalid report or comment.");
+      return;
+    }
+
+    const comment = {
+      author: user.name,
+      role: user.role,
+      message,
+      createdAt: new Date().toISOString()
+    };
+
+    report.comments.push(comment);
+
+    io.emit("comment:added", {
+      reportId: report.id,
+      comment
     });
+  });
 
-    // Update an existing incident
-    socket.on('alert:update-status', (data) => {
-        if (
-            !data ||
-            typeof data.id !== 'string' ||
-            !['Open', 'Investigating', 'Resolved'].includes(data.status)
-        ) {
-            socket.emit(
-                'alert:error',
-                'Invalid status update.'
-            );
+  socket.on("disconnect", () => {
+    connectedUsers.delete(socket.id);
 
-            return;
-        }
+    io.emit("users:count", connectedUsers.size);
 
-        const alert = alerts.find(
-            item => item.id === data.id
-        );
-
-        if (!alert) {
-            socket.emit(
-                'alert:error',
-                'Alert not found.'
-            );
-
-            return;
-        }
-
-        alert.status = data.status;
-
-        io.emit('alert:updated', alert);
-    });
-
-    // Handle disconnection
-    socket.on('disconnect', () => {
-        console.log(`Dashboard user disconnected: ${socket.id}`);
-
-        io.emit('dashboard:user-count', io.engine.clientsCount);
-    });
+    console.log("User disconnected:", socket.id);
+  });
 });
 
-// Start automatic incident generation
-scheduleNextIncident();
-
-// Start HTTP server
-httpServer.listen(PORT, () => {
-    console.log(
-        `SentinelOps running at http://localhost:${PORT}`
-    );
+server.listen(PORT, () => {
+  console.log(`BountyHub running at http://localhost:${PORT}`);
 });
